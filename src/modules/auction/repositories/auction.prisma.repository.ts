@@ -4,12 +4,18 @@ import { CreateAuctionInput } from "../domain/auction.types.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import { AuctionMapper } from "../mappers/auction.mapper.js";
 
+const participantSelect = {
+  select: { id: true, name: true },
+} as const;
 export class PrismaAuctionRepository implements AuctionRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async create(data: CreateAuctionInput): Promise<AuctionEntity> {
     const auction = await this.prisma.auction.create({
       data: AuctionMapper.toPersistence(data),
+      include: {
+        owner: participantSelect,
+      },
     });
 
     return AuctionMapper.toDomainEntity(auction);
@@ -17,7 +23,12 @@ export class PrismaAuctionRepository implements AuctionRepository {
 
   async findById(id: string): Promise<AuctionEntity | null> {
     const auction = await this.prisma.auction.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
+      include: {
+        owner: participantSelect,
+        highestBidder: participantSelect,
+        winner: participantSelect,
+      },
     });
 
     return auction ? AuctionMapper.toDomainEntity(auction) : null;
@@ -74,6 +85,11 @@ export class PrismaAuctionRepository implements AuctionRepository {
 
       const updated = await tx.auction.findUnique({
         where: { id: auction.id },
+        include: {
+          owner: participantSelect,
+          highestBidder: participantSelect,
+          winner: participantSelect,
+        },
       });
 
       return updated ? AuctionMapper.toDomainEntity(updated) : null;

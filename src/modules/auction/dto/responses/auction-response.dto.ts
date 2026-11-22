@@ -1,3 +1,4 @@
+import { AuctionParticipant } from "@modules/auction/domain/auction.entity.js";
 import { AUCTION_CATEGORY, AUCTION_STATUS } from "@modules/auction/domain/auction.types.js";
 
 export interface AuctionResponseDto {
@@ -24,6 +25,11 @@ export interface AuctionResponseDto {
 
   ownerId: string;
   winnerId: string | null;
+  highestBidderId: string | null;
+
+  owner: AuctionParticipant | null;
+  highestBidder: AuctionParticipant | null;
+  winner: AuctionParticipant | null;
 
   createdAt: Date;
 }

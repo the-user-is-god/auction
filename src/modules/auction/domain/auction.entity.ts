@@ -1,5 +1,9 @@
 import { AUCTION_CATEGORY, AUCTION_STATUS } from "./auction.types.js";
 
+export interface AuctionParticipant {
+  id: string;
+  name: string | null;
+}
 export interface AuctionEntity {
   id: string;
   title: string;
@@ -23,7 +27,12 @@ export interface AuctionEntity {
   extensionSecs: number;
 
   winnerId: string | null;
+  highestBidderId: string | null;
   ownerId: string;
+
+  owner?: AuctionParticipant;
+  highestBidder?: AuctionParticipant | null;
+  winner?: AuctionParticipant | null;
 
   version: number;
   createdAt: Date;

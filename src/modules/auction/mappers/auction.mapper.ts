@@ -3,9 +3,16 @@ import { AuctionEntity } from "../domain/auction.entity.js";
 import { CreateAuctionInput } from "../domain/auction.types.js";
 import { AuctionResponseDto } from "../dto/responses/auction-response.dto.js";
 
+// Type helper for Prisma Auction with optional user relations
+type PrismaAuctionWithUsers = PrismaAuction & {
+  owner?: { id: string; name: string | null };
+  highestBidder?: { id: string; name: string | null } | null;
+  winner?: { id: string; name: string | null } | null;
+};
+
 export class AuctionMapper {
   // Database -> Domain
-  static toDomainEntity(prismaAuction: PrismaAuction): AuctionEntity {
+  static toDomainEntity(prismaAuction: PrismaAuctionWithUsers): AuctionEntity {
     return {
       id: prismaAuction.id,
       title: prismaAuction.title,
@@ -30,6 +37,11 @@ export class AuctionMapper {
 
       winnerId: prismaAuction.winnerId,
       ownerId: prismaAuction.ownerId,
+      highestBidderId: prismaAuction.highestBidderId,
+
+      owner: prismaAuction.owner,
+      highestBidder: prismaAuction.highestBidder,
+      winner: prismaAuction.winner,
 
       version: prismaAuction.version,
       createdAt: new Date(prismaAuction.createdAt),
@@ -89,6 +101,11 @@ export class AuctionMapper {
 
       ownerId: auction.ownerId,
       winnerId: auction.winnerId,
+      highestBidderId: auction.highestBidderId,
+
+      owner: auction.owner ?? { id: auction.ownerId, name: null },
+      highestBidder: auction.highestBidder ?? null,
+      winner: auction.winner ?? null,
 
       createdAt: auction.createdAt,
     };
