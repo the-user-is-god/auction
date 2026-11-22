@@ -29,26 +29,54 @@ export class PrismaAuctionRepository implements AuctionRepository {
     amount: number,
     now: Date,
   ): Promise<AuctionEntity | null> {
-    const result = await this.prisma.auction.updateMany({
-      where: {
-        id: auction.id,
-        status: "ACTIVE",
-        currentBid: auction.currentBid,
-        startTime: { lte: now },
-        endTime: { gt: now },
-      },
+    // Calculate anti-sniping extension if bid lands inside the window
+    const timeRemainingMs = auction.endTime.getTime() - now.getTime();
+    const extensionWindowMs = auction.extensionWindowSecs * 1000;
+    const shouldExtend = auction.extensionWindowSecs > 0 && timeRemainingMs <= extensionWindowMs;
 
-      data: {
-        currentBid: amount,
-        highestBidderId: bidderId,
-      },
+    const newEndTime = shouldExtend
+      ? new Date(auction.endTime.getTime() + auction.extensionSecs * 1000)
+      : auction.endTime;
+
+    return this.prisma.$transaction(async (tx) => {
+      const result = await tx.auction.updateMany({
+        where: {
+          id: auction.id,
+          status: "ACTIVE",
+          currentBid: auction.currentBid,
+          version: auction.version,
+          deletedAt: null,
+          startTime: { lte: now },
+          endTime: { gt: now },
+        },
+
+        data: {
+          currentBid: amount,
+          highestBidderId: bidderId,
+          bidCount: { increment: 1 },
+          version: { increment: 1 },
+          endTime: newEndTime,
+        },
+      });
+
+      // Another bidder may have updated it first.
+      if (result.count === 0) {
+        return null;
+      }
+
+      await tx.bid.create({
+        data: {
+          auctionId: auction.id,
+          bidderId,
+          amount,
+        },
+      });
+
+      const updated = await tx.auction.findUnique({
+        where: { id: auction.id },
+      });
+
+      return updated ? AuctionMapper.toDomainEntity(updated) : null;
     });
-
-    // Another bidder may have updated it first.
-    if (result.count === 0) {
-      return null;
-    }
-
-    return this.findById(auction.id);
   }
 }

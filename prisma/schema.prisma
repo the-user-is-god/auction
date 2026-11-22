@@ -61,6 +61,10 @@ model User {
   sessions Session[]
 
   bids Bid[]
+
+  ownedAuctions   Auction[] @relation("AuctionOwner")
+  wonAuctions     Auction[] @relation("AuctionWinner")
+  leadingAuctions Auction[] @relation("AuctionHighestBidder")
 }
 
 model Session {
@@ -93,9 +97,9 @@ model Auction {
   startingPrice Int
   bidStep       Int    @default(100)
   reservePrice  Int?           // hidden minimum; if highest bid < this → UNSOLD
-  currentBid    Int?           // null = no bids yet
+  currentBid    Int?  
+  highestBidderId String?         // null = no bids yet
   bidCount      Int    @default(0)
-
 
   // Timeline
   startTime DateTime
@@ -114,6 +118,12 @@ model Auction {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
+
+  // Named relations to User
+  owner         User  @relation("AuctionOwner", fields: [ownerId], references: [id])
+  winner        User? @relation("AuctionWinner", fields: [winnerId], references: [id])
+  highestBidder User? @relation("AuctionHighestBidder", fields: [highestBidderId], references: [id], onDelete: SetNull)
+
 
   bids Bid[]
 
