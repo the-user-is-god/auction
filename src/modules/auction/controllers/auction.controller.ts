@@ -1,0 +1,65 @@
+import { asyncHandler } from "@common/utils/asyncHandler.js";
+import { Request, Response } from "express";
+import { auctionService } from "../factories/auction.factory.js";
+import { AuctionMapper } from "../mappers/auction.mapper.js";
+import { ApiResponse } from "@common/utils/apiResponse.js";
+import { HTTP_STATUS } from "@common/constants/httpStatusCode.js";
+import { Errors } from "@common/utils/errors.js";
+
+export const createAuction = asyncHandler(async (req: Request, res: Response) => {
+  const ownerId = req.user?.id;
+  const auction = await auctionService.createAuction({ ...req.body, ownerId });
+
+  const responseData = AuctionMapper.toResponse(auction);
+
+  return ApiResponse.success(
+    res,
+    { auction: responseData },
+    "Auction created successfully",
+    HTTP_STATUS.CREATED,
+  );
+});
+
+export const getAuctionById = asyncHandler(async (req: Request, res: Response) => {
+  const { auctionId } = req.params;
+  if (typeof auctionId !== "string") {
+    throw Errors.badRequest("Invalid or missing auction ID");
+  }
+  const auction = await auctionService.getAuctionById(auctionId);
+
+  const responseData = AuctionMapper.toResponse(auction);
+
+  return ApiResponse.success(
+    res,
+    { auction: responseData },
+    "Auction retrieved successfully",
+    HTTP_STATUS.OK,
+  );
+});
+
+export const placeBid = asyncHandler(async (req: Request, res: Response) => {
+  const { auctionId } = req.params;
+  if (typeof auctionId !== "string") {
+    throw Errors.badRequest("Invalid or missing auction ID");
+  }
+
+  const bidderId = req.user?.id;
+
+  const { amount } = req.body;
+  const bidInput = {
+    bidderId,
+    amount,
+    auctionId,
+  };
+
+  const updatedAuction = await auctionService.placeBid(bidInput);
+
+  const responseData = AuctionMapper.toResponse(updatedAuction);
+
+  return ApiResponse.success(
+    res,
+    { auction: responseData },
+    "Bid placed successfully",
+    HTTP_STATUS.OK,
+  );
+});

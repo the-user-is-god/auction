@@ -1,6 +1,6 @@
 import { AuctionEntity } from "../domain/auction.entity.js";
 import { validateBid } from "../domain/auction.rules.js";
-import { CreateAuctionInput, PlacedBid } from "../domain/auction.types.js";
+import { CreateAuctionInput, PlaceBidInput } from "../domain/auction.types.js";
 import { PrismaAuctionRepository } from "../repositories/auction.prisma.repository.js";
 
 export class AuctionService {
@@ -13,7 +13,7 @@ export class AuctionService {
     return this.auctionRepository.create(data);
   }
 
-  async getAuctionById(id: string): Promise<AuctionEntity | null> {
+  async getAuctionById(id: string): Promise<AuctionEntity> {
     const auction = await this.auctionRepository.findById(id);
     if (!auction) {
       throw new Error("Auction not found");
@@ -21,7 +21,7 @@ export class AuctionService {
     return auction;
   }
 
-  async placeBid(input: PlacedBid): Promise<AuctionEntity> {
+  async placeBid(input: PlaceBidInput): Promise<AuctionEntity> {
     const auction = await this.getAuctionById(input.auctionId);
     if (!auction) {
       throw new Error("Auction not found");

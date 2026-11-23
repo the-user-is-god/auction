@@ -1,10 +1,11 @@
 import { z } from "zod";
 
-export const placeBidSchema = z.object({
-  auctionId: z.string().min(1, "Auction ID is required"),
-  bidderId: z.string().min(1, "Bidder ID is required"),
+export const placeBidBodySchema = z.object({
   amount: z.number().positive("Bid amount must be greater than zero"),
-  placedAt: z.coerce.date(),
 });
 
-export type PlaceBidDto = z.infer<typeof placeBidSchema>;
+export const auctionIdParamSchema = z.object({
+  auctionId: z.string().min(1, "Auction ID is required"),
+});
+
+export type PlaceBidDto = z.infer<typeof placeBidBodySchema>;

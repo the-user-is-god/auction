@@ -8,6 +8,7 @@ import { globalErrorHandler } from "@common/middleware/error.middleware.js";
 import { userRoutes } from "@modules/users/user.routes.js";
 import { applySecurityMiddlewares } from "@common/middleware/security.middleware.js";
 import { healthRoutes } from "@modules/health/health.route.js";
+import { auctionRoutes } from "@modules/auction/routes/auction.routes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use(morganMiddleware);
 // routes will be here
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/user", userRoutes);
+app.use("/api/v1/auction", auctionRoutes);
 app.use("/api/v1/health", healthRoutes);
 
 // Keep Render's root balancers happy and log-free

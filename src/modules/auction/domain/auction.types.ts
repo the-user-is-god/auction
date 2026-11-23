@@ -30,9 +30,11 @@ export interface CreateAuctionInput {
 }
 
 // What placeBid() produces, so the repository can persist it as a Bid row
-export interface PlacedBid {
+export interface PlaceBidInput {
   auctionId: string;
   bidderId: string;
   amount: number;
+}
+export interface PlacedBid extends PlaceBidInput {
   placedAt: Date;
 }
