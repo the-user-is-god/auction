@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 26
           cache: "npm" # Caches npm packages for lightning-fast future builds
 
       # 3. Install your project's npm dependencies
@@ -42,7 +42,7 @@ jobs:
 
       # 5. Run your automated test suite with valid mock environment setups
       - name: Execute Automated Tests
-        run: npm run test
+        run: npm run test:unit
         env:
           NODE_ENV: test
           ALLOWED_ORIGINS: "http://localhost:3000"
