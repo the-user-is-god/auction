@@ -1,7 +1,7 @@
 {
-  "name": "re-usable-backend",
+  "name": "AuctionBackend",
   "version": "1.0.0",
-  "description": "reusable backend template for me",
+  "description": "Auction backend service",
   "license": "ISC",
   "author": "govergu",
   "type": "module",
