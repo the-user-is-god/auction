@@ -70,21 +70,21 @@ The default port is `5000`; the API base URL is `http://localhost:5000/api/v1`. 
 
 `src/config/env.ts` validates these settings when the app starts. Values below are examples/placeholders, not credentials.
 
-| Variable | Required | Default | Purpose / validation |
-| --- | --- | --- | --- |
-| `PORT` | No | `5000` | HTTP listening port; coerced to a number. |
-| `NODE_ENV` | No | `development` | One of `development`, `production`, or `test`. Production enables the `secure` cookie flag. |
-| `LOG_LEVEL` | No | `info` | One of `fatal`, `error`, `warn`, `info`, or `debug`. |
-| `DATABASE_URL` | Yes | — | Valid PostgreSQL connection URL, used by Prisma’s PostgreSQL adapter and the Prisma CLI. |
-| `JWT_ACCESS_SECRET` | Yes | — | At least 8 characters; use a strong unique secret. |
-| `JWT_ACCESS_EXPIRES` | No | `15m` | Access-token expiry string. |
-| `JWT_REFRESH_SECRET` | Yes | — | At least 8 characters; use a different strong secret from the access secret. |
-| `JWT_REFRESH_EXPIRES` | No | `7d` | Refresh-token expiry string. |
-| `COOKIE_EXPIRES_DAYS` | No | `7` | Number of days for the refresh cookie; must be at least 1. |
-| `EMAIL_FROM` | Yes | — | Sender value passed to Resend. |
-| `RESEND_API_KEY` | Yes | — | Non-empty Resend API key. |
-| `FRONTEND_URL` | Yes | — | Valid base URL used to build verification, reset, and support links. |
-| `ALLOWED_ORIGINS` | Yes | — | Comma-separated allowed browser origins; each is used as a CORS origin. |
+| Variable              | Required | Default       | Purpose / validation                                                                        |
+| --------------------- | -------- | ------------- | ------------------------------------------------------------------------------------------- |
+| `PORT`                | No       | `5000`        | HTTP listening port; coerced to a number.                                                   |
+| `NODE_ENV`            | No       | `development` | One of `development`, `production`, or `test`. Production enables the `secure` cookie flag. |
+| `LOG_LEVEL`           | No       | `info`        | One of `fatal`, `error`, `warn`, `info`, or `debug`.                                        |
+| `DATABASE_URL`        | Yes      | —             | Valid PostgreSQL connection URL, used by Prisma’s PostgreSQL adapter and the Prisma CLI.    |
+| `JWT_ACCESS_SECRET`   | Yes      | —             | At least 8 characters; use a strong unique secret.                                          |
+| `JWT_ACCESS_EXPIRES`  | No       | `15m`         | Access-token expiry string.                                                                 |
+| `JWT_REFRESH_SECRET`  | Yes      | —             | At least 8 characters; use a different strong secret from the access secret.                |
+| `JWT_REFRESH_EXPIRES` | No       | `7d`          | Refresh-token expiry string.                                                                |
+| `COOKIE_EXPIRES_DAYS` | No       | `7`           | Number of days for the refresh cookie; must be at least 1.                                  |
+| `EMAIL_FROM`          | Yes      | —             | Sender value passed to Resend.                                                              |
+| `RESEND_API_KEY`      | Yes      | —             | Non-empty Resend API key.                                                                   |
+| `FRONTEND_URL`        | Yes      | —             | Valid base URL used to build verification, reset, and support links.                        |
+| `ALLOWED_ORIGINS`     | Yes      | —             | Comma-separated allowed browser origins; each is used as a CORS origin.                     |
 
 Safe local template for `.env`:
 
@@ -131,13 +131,13 @@ The migration files in `prisma/migrations` are the database history. Keep them i
 
 ## npm scripts
 
-| Command | Behavior |
-| --- | --- |
-| `npm run dev` | Run `tsx watch src/server.ts`. |
-| `npm run build` | Compile TypeScript and rewrite aliases with `tsc-alias`. |
-| `npm start` | Run the compiled `dist/server.js`; build first. |
-| `npm test` | Run all tests with `vitest run`. |
-| `npm run test:unit` | Run Vitest excluding files named `*.integration.test.ts`. |
+| Command                    | Behavior                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Run `tsx watch src/server.ts`.                                                                                                                                                  |
+| `npm run build`            | Compile TypeScript and rewrite aliases with `tsc-alias`.                                                                                                                        |
+| `npm start`                | Run the compiled `dist/server.js`; build first.                                                                                                                                 |
+| `npm test`                 | Run all tests with `vitest run`.                                                                                                                                                |
+| `npm run test:unit`        | Run Vitest excluding files named `*.integration.test.ts`.                                                                                                                       |
 | `npm run test:integration` | Run `dotenv -e .env.test -- vitest run integration.test.ts`. The script’s filename filter should be checked against the nested integration test locations before relying on it. |
 
 Other package scripts are `clean`, `lint`, `format:check`, and `format:fix`.
@@ -147,7 +147,7 @@ Other package scripts are `clean`, `lint`, `format:check`, and `format:fix`.
 Base URL: `http://localhost:5000/api/v1`. All request bodies below use JSON. Unless stated otherwise, successful API responses use this envelope:
 
 ```json
-{"success":true,"message":"...","data":{}}
+{ "success": true, "message": "...", "data": {} }
 ```
 
 Errors from the global handler have `success: false`, `status`, `message`, and `requestId`; development responses also include `stack`. Validation errors are returned directly as HTTP 400 with `{ "status": "fail", "message": "..." }`.
@@ -156,47 +156,47 @@ Protected endpoints accept `Authorization: Bearer <access-token>` or the `access
 
 ### Health and service
 
-| Method and path | Auth | Request | Success |
-| --- | --- | --- | --- |
-| `GET /` | No | None | `200`; `{success:true,message,timestamp}`. |
-| `GET /health` | No | None | **Not mounted.** |
-| `GET /api/v1/health` | No | None | `200` when DB is up, otherwise `503`; includes status, uptime, timestamp, database check, and system memory/load. |
-| `GET /api/v1/health/live` | No | None | `200`; `{ "status": "ok" }`. |
-| `GET /api/v1/health/ready` | No | None | `200` with `{status:"ready",database:"up"}` or `503` with `not_ready` / `down`. |
+| Method and path            | Auth | Request | Success                                                                                                           |
+| -------------------------- | ---- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `GET /`                    | No   | None    | `200`; `{success:true,message,timestamp}`.                                                                        |
+| `GET /health`              | No   | None    | **Not mounted.**                                                                                                  |
+| `GET /api/v1/health`       | No   | None    | `200` when DB is up, otherwise `503`; includes status, uptime, timestamp, database check, and system memory/load. |
+| `GET /api/v1/health/live`  | No   | None    | `200`; `{ "status": "ok" }`.                                                                                      |
+| `GET /api/v1/health/ready` | No   | None    | `200` with `{status:"ready",database:"up"}` or `503` with `not_ready` / `down`.                                   |
 
 ### Authentication (`/api/v1/auth`)
 
 Passwords must be 6–50 characters and contain at least one uppercase letter and one number. Email fields must be valid email addresses. Verification and reset query tokens must be 64 hexadecimal characters.
 
-| Method and path | Auth | Request | Success |
-| --- | --- | --- | --- |
-| `POST /register` | No | `{ "name": "Jane Doe", "email": "jane@example.com", "password": "Password1" }` (`name` minimum 2 chars) | `201`; `{data:{user:{id,email,name,role,isBanned,isVerified}}}`. Emits a verification email event; does not log in. |
-| `POST /login` | No | `{ "email": "jane@example.com", "password": "Password1" }` | `200`; same public user shape; sets `accessToken` and `refreshToken` cookies. |
-| `GET /refresh` | Refresh cookie | Send `refreshToken` cookie | `200`; sets rotated access and refresh cookies. Old session is revoked as part of rotation. |
-| `GET /verify-email?token=...` | No | 64-character hex query token | `200`; `{data:{user:{id,email,name,role,isBanned,isVerified}}}` and sets auth cookies. |
-| `POST /resend-verification` | No | `{ "email": "jane@example.com" }` | `200`; sends/queues a new verification email event. |
-| `POST /forgot-password` | No | `{ "email": "jane@example.com" }` | `200`; emits a reset email for a known account; response is also successful for an unknown email. |
-| `POST /reset-password?token=...` | No | `{ "newPassword": "NewPassword1" }` and 64-character hex query token | `200`; resets password, revokes all user sessions, and emits a password-change notice. |
-| `GET /me` | Access token | None | `200`; `{data:{user:{id,email,name,role,isBanned,isVerified}}}`. |
-| `POST /logout` | Access token | Refresh cookie is used to revoke the current session when present | `200`; clears both auth cookies. |
+| Method and path                  | Auth           | Request                                                                                                 | Success                                                                                                             |
+| -------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `POST /register`                 | No             | `{ "name": "Jane Doe", "email": "jane@example.com", "password": "Password1" }` (`name` minimum 2 chars) | `201`; `{data:{user:{id,email,name,role,isBanned,isVerified}}}`. Emits a verification email event; does not log in. |
+| `POST /login`                    | No             | `{ "email": "jane@example.com", "password": "Password1" }`                                              | `200`; same public user shape; sets `accessToken` and `refreshToken` cookies.                                       |
+| `GET /refresh`                   | Refresh cookie | Send `refreshToken` cookie                                                                              | `200`; sets rotated access and refresh cookies. Old session is revoked as part of rotation.                         |
+| `GET /verify-email?token=...`    | No             | 64-character hex query token                                                                            | `200`; `{data:{user:{id,email,name,role,isBanned,isVerified}}}` and sets auth cookies.                              |
+| `POST /resend-verification`      | No             | `{ "email": "jane@example.com" }`                                                                       | `200`; sends/queues a new verification email event.                                                                 |
+| `POST /forgot-password`          | No             | `{ "email": "jane@example.com" }`                                                                       | `200`; emits a reset email for a known account; response is also successful for an unknown email.                   |
+| `POST /reset-password?token=...` | No             | `{ "newPassword": "NewPassword1" }` and 64-character hex query token                                    | `200`; resets password, revokes all user sessions, and emits a password-change notice.                              |
+| `GET /me`                        | Access token   | None                                                                                                    | `200`; `{data:{user:{id,email,name,role,isBanned,isVerified}}}`.                                                    |
+| `POST /logout`                   | Access token   | Refresh cookie is used to revoke the current session when present                                       | `200`; clears both auth cookies.                                                                                    |
 
 The email links target the frontend as `${FRONTEND_URL}/verify-email/<token>` and `${FRONTEND_URL}/reset-password/<token>`. The frontend must pass the token to the corresponding backend query parameter endpoint.
 
 ### Users (`/api/v1/user`)
 
-| Method and path | Auth | Request | Success |
-| --- | --- | --- | --- |
+| Method and path  | Auth         | Request                                               | Success                                                          |
+| ---------------- | ------------ | ----------------------------------------------------- | ---------------------------------------------------------------- |
 | `PATCH /profile` | Access token | `{ "name": "Jane Updated" }` (`name` minimum 2 chars) | `200`; `{data:{user:{id,email,name,role,isBanned,isVerified}}}`. |
 
 ### Auctions (`/api/v1/auction`)
 
 Auction categories: `ELECTRONICS`, `ART`, `VEHICLES`, `COLLECTIBLES`, `OTHER`. Auction responses include `id`, `title`, `description`, `category`, `images`, `isFeatured`, `status`, `startingPrice`, `bidStep`, `currentBid`, `bidCount`, `hasReserve`, `startTime`, `endTime`, extension settings, owner/winner/highest-bidder IDs and participant summaries, and `createdAt`. The reserve amount itself is not returned.
 
-| Method and path | Auth | Request | Success |
-| --- | --- | --- | --- |
-| `POST /` | Access token | `{ "title":"Vintage camera", "description":"A working film camera", "category":"COLLECTIBLES", "images":["https://example.com/camera.jpg"], "ownerId":"USER_ID", "startingPrice":1000, "bidStep":100, "reservePrice":1500, "startTime":"2030-01-01T10:00:00.000Z", "endTime":"2030-01-02T10:00:00.000Z", "extensionWindowSecs":60, "extensionSecs":120 }` | `201`; `{data:{auction:<auction response>}}`. `title` is 3–100 chars, description 10–2000, at least one image URL, positive prices, end after start, and reserve (if set) at least starting price. `ownerId` is currently required by body validation; the controller then overwrites it with the authenticated user ID. |
-| `GET /:auctionId` | No | Auction ID path parameter | `200`; `{data:{auction:<auction response>}}`. |
-| `POST /:auctionId/bids` | Access token | `{ "amount": 1200 }` (positive number) | `200`; `{data:{auction:<updated auction response>}}`. Bid must meet the current minimum and auction must be active/open; owner bids are rejected. |
+| Method and path         | Auth         | Request                                                                                                                                                                                                                                                                                                                                                   | Success                                                                                                                                                                                                                                                                                                                  |
+| ----------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /`                | Access token | `{ "title":"Vintage camera", "description":"A working film camera", "category":"COLLECTIBLES", "images":["https://example.com/camera.jpg"], "ownerId":"USER_ID", "startingPrice":1000, "bidStep":100, "reservePrice":1500, "startTime":"2030-01-01T10:00:00.000Z", "endTime":"2030-01-02T10:00:00.000Z", "extensionWindowSecs":60, "extensionSecs":120 }` | `201`; `{data:{auction:<auction response>}}`. `title` is 3–100 chars, description 10–2000, at least one image URL, positive prices, end after start, and reserve (if set) at least starting price. `ownerId` is currently required by body validation; the controller then overwrites it with the authenticated user ID. |
+| `GET /:auctionId`       | No           | Auction ID path parameter                                                                                                                                                                                                                                                                                                                                 | `200`; `{data:{auction:<auction response>}}`.                                                                                                                                                                                                                                                                            |
+| `POST /:auctionId/bids` | Access token | `{ "amount": 1200 }` (positive number)                                                                                                                                                                                                                                                                                                                    | `200`; `{data:{auction:<updated auction response>}}`. Bid must meet the current minimum and auction must be active/open; owner bids are rejected.                                                                                                                                                                        |
 
 An auction’s first minimum bid is its starting price; later minimum bids are `currentBid + bidStep`. A bid inside the configured extension window pushes the end time by `extensionSecs`. Auction creation does not accept a status; the schema default is `DRAFT`, while bidding requires `ACTIVE`.
 
