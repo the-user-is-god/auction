@@ -59,7 +59,7 @@ export class AuctionMapper {
       images: data.images ?? [],
 
       isFeatured: data.isFeatured ?? false,
-      status: data.status,
+      // status: data.status,
 
       startingPrice: data.startingPrice,
       bidStep: data.bidStep,
