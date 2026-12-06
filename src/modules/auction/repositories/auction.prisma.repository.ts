@@ -109,4 +109,33 @@ export class PrismaAuctionRepository implements AuctionRepository {
 
     return AuctionMapper.toDomainEntity(updatedAuction);
   }
+
+  // auction.repository.ts
+  async findPaginated(
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AuctionEntity[]; total: number }> {
+    const where = { deletedAt: null };
+
+    const [auctions, total] = await this.prisma.$transaction([
+      this.prisma.auction.findMany({
+        where,
+        take: limit,
+        skip: offset,
+        // Tie-breaker added so rows with identical timestamps don't jump pages
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        include: {
+          owner: participantSelect,
+          highestBidder: participantSelect,
+          winner: participantSelect,
+        },
+      }),
+      this.prisma.auction.count({ where }),
+    ]);
+
+    return {
+      items: auctions.map(AuctionMapper.toDomainEntity),
+      total,
+    };
+  }
 }

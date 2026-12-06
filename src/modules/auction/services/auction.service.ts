@@ -1,3 +1,4 @@
+import { validatePagination } from "@common/rules/pagination.rules.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import { validateAuctionUpdate, validateBid } from "../domain/auction.rules.js";
 import { CreateAuctionInput, PlaceBidInput, UpdateAuctionInput } from "../domain/auction.types.js";
@@ -55,5 +56,14 @@ export class AuctionService {
     validateAuctionUpdate(auction, data);
 
     return this.auctionRepository.update(id, data);
+  }
+
+  async findPaginated(
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AuctionEntity[]; total: number }> {
+    validatePagination(limit, offset);
+
+    return this.auctionRepository.findPaginated(limit, offset);
   }
 }

@@ -81,3 +81,19 @@ export const updateAuction = asyncHandler(async (req: Request, res: Response) =>
     HTTP_STATUS.OK,
   );
 });
+
+export const findPaginatedAuctions = asyncHandler(async (req: Request, res: Response) => {
+  const limit = parseInt(req.query.limit as string) || 10;
+  const offset = parseInt(req.query.offset as string) || 0;
+
+  const { items, total } = await auctionService.findPaginated(limit, offset);
+
+  const responseData = items.map(AuctionMapper.toResponse);
+
+  return ApiResponse.success(
+    res,
+    { auctions: responseData, total },
+    "Auctions retrieved successfully",
+    HTTP_STATUS.OK,
+  );
+});
