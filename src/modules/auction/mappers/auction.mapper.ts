@@ -1,6 +1,6 @@
 import { Prisma, Auction as PrismaAuction } from "@generated/prisma/client.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
-import { CreateAuctionInput } from "../domain/auction.types.js";
+import { CreateAuctionInput, UpdateAuctionInput } from "../domain/auction.types.js";
 import { AuctionResponseDto } from "../dto/responses/auction-response.dto.js";
 
 // Type helper for Prisma Auction with optional user relations
@@ -72,6 +72,26 @@ export class AuctionMapper {
       extensionSecs: data.extensionSecs,
 
       ownerId: data.ownerId,
+    };
+  }
+
+  static toUpdatePersistence(data: UpdateAuctionInput): Prisma.AuctionUncheckedUpdateInput {
+    return {
+      ...(data.title !== undefined && { title: data.title }),
+      ...(data.description !== undefined && { description: data.description }),
+      ...(data.category !== undefined && { category: data.category }),
+      ...(data.images !== undefined && { images: data.images }),
+      ...(data.isFeatured !== undefined && { isFeatured: data.isFeatured }),
+      ...(data.status !== undefined && { status: data.status }),
+      ...(data.startingPrice !== undefined && { startingPrice: data.startingPrice }),
+      ...(data.bidStep !== undefined && { bidStep: data.bidStep }),
+      ...(data.reservePrice !== undefined && { reservePrice: data.reservePrice }),
+      ...(data.startTime !== undefined && { startTime: data.startTime }),
+      ...(data.endTime !== undefined && { endTime: data.endTime }),
+      ...(data.extensionWindowSecs !== undefined && {
+        extensionWindowSecs: data.extensionWindowSecs,
+      }),
+      ...(data.extensionSecs !== undefined && { extensionSecs: data.extensionSecs }),
     };
   }
 

@@ -1,6 +1,6 @@
 import { PrismaClient } from "@generated/prisma/client.js";
 import { AuctionRepository } from "./auction.repository.js";
-import { CreateAuctionInput } from "../domain/auction.types.js";
+import { CreateAuctionInput, UpdateAuctionInput } from "../domain/auction.types.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import { AuctionMapper } from "../mappers/auction.mapper.js";
 
@@ -94,5 +94,19 @@ export class PrismaAuctionRepository implements AuctionRepository {
 
       return updated ? AuctionMapper.toDomainEntity(updated) : null;
     });
+  }
+
+  async update(id: string, data: UpdateAuctionInput): Promise<AuctionEntity> {
+    const updatedAuction = await this.prisma.auction.update({
+      where: { id },
+      data: AuctionMapper.toUpdatePersistence(data),
+      include: {
+        owner: participantSelect,
+        highestBidder: participantSelect,
+        winner: participantSelect,
+      },
+    });
+
+    return AuctionMapper.toDomainEntity(updatedAuction);
   }
 }

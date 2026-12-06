@@ -1,13 +1,6 @@
-import { AUCTION_CATEGORY } from "@modules/auction/domain/auction.types.js";
+import { AUCTION_CATEGORIES } from "@modules/auction/domain/auction.types.js";
 import { z } from "zod";
 
-const AUCTION_CATEGORIES = [
-  "ELECTRONICS",
-  "ART",
-  "VEHICLES",
-  "COLLECTIBLES",
-  "OTHER",
-] as const satisfies readonly AUCTION_CATEGORY[];
 export const createAuctionSchema = z
   .object({
     title: z.string().min(3).max(100),

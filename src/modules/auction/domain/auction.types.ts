@@ -12,6 +12,13 @@ export type AUCTION_STATUS =
   | "REFUNDED";
 export type AUCTION_CATEGORY = "ELECTRONICS" | "ART" | "VEHICLES" | "COLLECTIBLES" | "OTHER";
 
+export const AUCTION_CATEGORIES = [
+  "ELECTRONICS",
+  "ART",
+  "VEHICLES",
+  "COLLECTIBLES",
+  "OTHER",
+] as const satisfies readonly AUCTION_CATEGORY[];
 export interface CreateAuctionInput {
   title: string;
   description: string;
@@ -25,6 +32,22 @@ export interface CreateAuctionInput {
   reservePrice?: number | null;
   startTime: Date;
   endTime: Date;
+  extensionWindowSecs?: number;
+  extensionSecs?: number;
+}
+
+export interface UpdateAuctionInput {
+  title?: string;
+  description?: string;
+  category?: AUCTION_CATEGORY;
+  images?: string[];
+  isFeatured?: boolean;
+  status?: AUCTION_STATUS;
+  startingPrice?: number;
+  bidStep?: number;
+  reservePrice?: number | null;
+  startTime?: Date;
+  endTime?: Date;
   extensionWindowSecs?: number;
   extensionSecs?: number;
 }

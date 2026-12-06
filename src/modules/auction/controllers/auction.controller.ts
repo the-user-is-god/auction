@@ -63,3 +63,21 @@ export const placeBid = asyncHandler(async (req: Request, res: Response) => {
     HTTP_STATUS.OK,
   );
 });
+
+export const updateAuction = asyncHandler(async (req: Request, res: Response) => {
+  const { auctionId } = req.params;
+  if (typeof auctionId !== "string") {
+    throw Errors.badRequest("Invalid or missing auction ID");
+  }
+
+  const updatedAuction = await auctionService.updateAuction(auctionId, req.body);
+
+  const responseData = AuctionMapper.toResponse(updatedAuction);
+
+  return ApiResponse.success(
+    res,
+    { auction: responseData },
+    "Auction updated successfully",
+    HTTP_STATUS.OK,
+  );
+});

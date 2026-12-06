@@ -1,6 +1,6 @@
 import { AuctionEntity } from "../domain/auction.entity.js";
-import { validateBid } from "../domain/auction.rules.js";
-import { CreateAuctionInput, PlaceBidInput } from "../domain/auction.types.js";
+import { validateAuctionUpdate, validateBid } from "../domain/auction.rules.js";
+import { CreateAuctionInput, PlaceBidInput, UpdateAuctionInput } from "../domain/auction.types.js";
 import { PrismaAuctionRepository } from "../repositories/auction.prisma.repository.js";
 
 export class AuctionService {
@@ -44,5 +44,16 @@ export class AuctionService {
     }
 
     return updatedAuction;
+  }
+
+  async updateAuction(id: string, data: UpdateAuctionInput): Promise<AuctionEntity> {
+    const auction = await this.getAuctionById(id);
+    if (!auction) {
+      throw new Error("Auction not found");
+    }
+
+    validateAuctionUpdate(auction, data);
+
+    return this.auctionRepository.update(id, data);
   }
 }
