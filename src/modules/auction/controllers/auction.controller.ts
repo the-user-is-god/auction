@@ -5,6 +5,7 @@ import { AuctionMapper } from "../mappers/auction.mapper.js";
 import { ApiResponse } from "@common/utils/apiResponse.js";
 import { HTTP_STATUS } from "@common/constants/httpStatusCode.js";
 import { Errors } from "@common/utils/errors.js";
+import { AUCTION_CATEGORY, AUCTION_STATUS } from "../domain/auction.types.js";
 
 export const createAuction = asyncHandler(async (req: Request, res: Response) => {
   const ownerId = req.user?.id;
@@ -85,8 +86,17 @@ export const updateAuction = asyncHandler(async (req: Request, res: Response) =>
 export const findPaginatedAuctions = asyncHandler(async (req: Request, res: Response) => {
   const limit = parseInt(req.query.limit as string) || 10;
   const offset = parseInt(req.query.offset as string) || 0;
+  const category = req.query.category as AUCTION_CATEGORY | undefined;
+  const status = req.query.status as AUCTION_STATUS | undefined;
+  const search = req.query.search as string | undefined;
 
-  const { items, total } = await auctionService.findPaginated(limit, offset);
+  const { items, total } = await auctionService.findPaginated(
+    limit,
+    offset,
+    category,
+    status ? [status] : undefined,
+    search,
+  );
 
   const responseData = items.map(AuctionMapper.toResponse);
 

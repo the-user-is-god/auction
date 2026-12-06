@@ -1,8 +1,14 @@
 import { PrismaClient } from "@generated/prisma/client.js";
 import { AuctionRepository } from "./auction.repository.js";
-import { CreateAuctionInput, UpdateAuctionInput } from "../domain/auction.types.js";
+import {
+  AUCTION_CATEGORY,
+  AUCTION_STATUS,
+  CreateAuctionInput,
+  UpdateAuctionInput,
+} from "../domain/auction.types.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import { AuctionMapper } from "../mappers/auction.mapper.js";
+import { AuctionWhereInput } from "@generated/prisma/models.js";
 
 const participantSelect = {
   select: { id: true, name: true },
@@ -114,8 +120,21 @@ export class PrismaAuctionRepository implements AuctionRepository {
   async findPaginated(
     limit: number,
     offset: number,
+    statuses: AUCTION_STATUS[],
+    category?: AUCTION_CATEGORY,
+    search?: string,
   ): Promise<{ items: AuctionEntity[]; total: number }> {
-    const where = { deletedAt: null };
+    const where: AuctionWhereInput = {
+      deletedAt: null,
+      status: { in: statuses },
+      ...(category && { category }),
+      ...(search && {
+        OR: [
+          { title: { contains: search, mode: "insensitive" } },
+          { description: { contains: search, mode: "insensitive" } },
+        ],
+      }),
+    };
 
     const [auctions, total] = await this.prisma.$transaction([
       this.prisma.auction.findMany({

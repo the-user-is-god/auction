@@ -1,8 +1,15 @@
 import { validatePagination } from "@common/rules/pagination.rules.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import { validateAuctionUpdate, validateBid } from "../domain/auction.rules.js";
-import { CreateAuctionInput, PlaceBidInput, UpdateAuctionInput } from "../domain/auction.types.js";
+import {
+  AUCTION_CATEGORY,
+  AUCTION_STATUS,
+  CreateAuctionInput,
+  PlaceBidInput,
+  UpdateAuctionInput,
+} from "../domain/auction.types.js";
 import { PrismaAuctionRepository } from "../repositories/auction.prisma.repository.js";
+import { PUBLIC_AUCTION_STATUSES } from "../dto/requests/paginaton.dto.js";
 
 export class AuctionService {
   constructor(private readonly auctionRepository: PrismaAuctionRepository) {}
@@ -61,9 +68,15 @@ export class AuctionService {
   async findPaginated(
     limit: number,
     offset: number,
+    category?: AUCTION_CATEGORY,
+    statuses?: AUCTION_STATUS[],
+    search?: string,
   ): Promise<{ items: AuctionEntity[]; total: number }> {
     validatePagination(limit, offset);
+    const validStatuses = statuses?.filter((s) => PUBLIC_AUCTION_STATUSES.includes(s));
 
-    return this.auctionRepository.findPaginated(limit, offset);
+    const allowedStatuses: AUCTION_STATUS[] =
+      validStatuses && validStatuses.length > 0 ? validStatuses : PUBLIC_AUCTION_STATUSES;
+    return this.auctionRepository.findPaginated(limit, offset, allowedStatuses, category, search);
   }
 }
