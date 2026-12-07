@@ -71,7 +71,7 @@ export const updateAuction = asyncHandler(async (req: Request, res: Response) =>
     throw Errors.badRequest("Invalid or missing auction ID");
   }
 
-  const updatedAuction = await auctionService.updateAuction(auctionId, req.body);
+  const updatedAuction = await auctionService.updateAuction(auctionId, req.body, req.user?.id);
 
   const responseData = AuctionMapper.toResponse(updatedAuction);
 
@@ -154,4 +154,22 @@ export const deleteAuction = asyncHandler(async (req: Request, res: Response) =>
   await auctionService.deleteAuction(auctionId, req.user?.id);
 
   return ApiResponse.success(res, {}, "Auction deleted successfully", HTTP_STATUS.NO_CONTENT);
+});
+
+export const cancelAuction = asyncHandler(async (req: Request, res: Response) => {
+  const { auctionId } = req.params;
+  if (typeof auctionId !== "string") {
+    throw Errors.badRequest("Invalid or missing auction ID");
+  }
+
+  const canceledAuction = await auctionService.cancelAuction(auctionId, req.user?.id);
+
+  const responseData = AuctionMapper.toResponse(canceledAuction);
+
+  return ApiResponse.success(
+    res,
+    { auction: responseData },
+    "Auction canceled successfully",
+    HTTP_STATUS.OK,
+  );
 });

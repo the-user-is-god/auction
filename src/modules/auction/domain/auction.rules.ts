@@ -31,7 +31,14 @@ export function validateBid(
   }
 }
 
-export function validateAuctionUpdate(auction: AuctionEntity, data: UpdateAuctionInput): void {
+export function validateAuctionUpdate(
+  auction: AuctionEntity,
+  data: UpdateAuctionInput,
+  requesterId: string,
+): void {
+  if (requesterId !== auction.ownerId) {
+    throw Errors.forbidden("Only the owner can update the auction");
+  }
   // 1. Block all edits unless the auction is currently DRAFT or SCHEDULED
   const editableStatuses: AUCTION_STATUS[] = ["DRAFT", "SCHEDULED"];
   if (!editableStatuses.includes(auction.status)) {
@@ -92,5 +99,15 @@ export function validateAuctionDeletion(auction: AuctionEntity, requesterId: str
   const deletableStatuses: AUCTION_STATUS[] = ["DRAFT", "SCHEDULED"];
   if (!deletableStatuses.includes(auction.status) || auction.bidCount > 0) {
     throw Errors.badRequest(`Cannot delete an auction while its status is ${auction.status}`);
+  }
+}
+
+export function validateAuctionCancellation(auction: AuctionEntity, requesterId: string): void {
+  if (requesterId !== auction.ownerId) {
+    throw Errors.forbidden("Only the owner can cancel the auction");
+  }
+  const cancellableStatuses: AUCTION_STATUS[] = ["ACTIVE", "SCHEDULED"];
+  if (!cancellableStatuses.includes(auction.status)) {
+    throw Errors.badRequest(`Cannot cancel an auction while its status is ${auction.status}`);
   }
 }

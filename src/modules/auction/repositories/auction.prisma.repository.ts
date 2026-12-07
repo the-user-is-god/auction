@@ -177,4 +177,18 @@ export class PrismaAuctionRepository implements AuctionRepository {
       data: { deletedAt: new Date() },
     });
   }
+
+  async updateStatus(id: string, status: AUCTION_STATUS): Promise<AuctionEntity> {
+    const updatedAuction = await this.prisma.auction.update({
+      where: { id },
+      data: { status },
+      include: {
+        owner: participantSelect,
+        highestBidder: participantSelect,
+        winner: participantSelect,
+      },
+    });
+
+    return AuctionMapper.toDomainEntity(updatedAuction);
+  }
 }

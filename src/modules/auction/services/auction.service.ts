@@ -1,6 +1,7 @@
 import { validatePagination } from "@common/rules/pagination.rules.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import {
+  validateAuctionCancellation,
   validateAuctionDeletion,
   validateAuctionUpdate,
   validateBid,
@@ -59,13 +60,17 @@ export class AuctionService {
     return updatedAuction;
   }
 
-  async updateAuction(id: string, data: UpdateAuctionInput): Promise<AuctionEntity> {
+  async updateAuction(
+    id: string,
+    data: UpdateAuctionInput,
+    requesterId: string,
+  ): Promise<AuctionEntity> {
     const auction = await this.getAuctionById(id);
     if (!auction) {
       throw Errors.notFound("Auction not found");
     }
 
-    validateAuctionUpdate(auction, data);
+    validateAuctionUpdate(auction, data, requesterId);
 
     return this.auctionRepository.update(id, data);
   }
@@ -114,5 +119,16 @@ export class AuctionService {
     validateAuctionDeletion(auction, requesterId);
 
     await this.auctionRepository.softDelete(id);
+  }
+
+  async cancelAuction(id: string, requesterId: string): Promise<AuctionEntity> {
+    const auction = await this.getAuctionById(id);
+    if (!auction) {
+      throw Errors.notFound("Auction not found");
+    }
+
+    validateAuctionCancellation(auction, requesterId);
+
+    return this.auctionRepository.updateStatus(id, "CANCELLED");
   }
 }
