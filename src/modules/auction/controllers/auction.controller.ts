@@ -87,19 +87,56 @@ export const findPaginatedAuctions = asyncHandler(async (req: Request, res: Resp
   const limit = parseInt(req.query.limit as string) || 10;
   const offset = parseInt(req.query.offset as string) || 0;
   const category = req.query.category as AUCTION_CATEGORY | undefined;
-  const status = req.query.status as AUCTION_STATUS | undefined;
+  const rawStatus = req.query.status;
+  const statuses = Array.isArray(rawStatus)
+    ? (rawStatus as AUCTION_STATUS[])
+    : rawStatus
+      ? [rawStatus as AUCTION_STATUS]
+      : [];
+
   const search = req.query.search as string | undefined;
 
   const { items, total } = await auctionService.findPaginated(
     limit,
     offset,
     category,
-    status ? [status] : undefined,
+    statuses,
     search,
   );
 
   const responseData = items.map(AuctionMapper.toResponse);
 
+  return ApiResponse.success(
+    res,
+    { auctions: responseData, total },
+    "Auctions retrieved successfully",
+    HTTP_STATUS.OK,
+  );
+});
+
+export const getMyAuctions = asyncHandler(async (req: Request, res: Response) => {
+  const limit = parseInt(req.query.limit as string) || 10;
+  const offset = parseInt(req.query.offset as string) || 0;
+  const category = req.query.category as AUCTION_CATEGORY | undefined;
+  const rawStatus = req.query.status;
+  const statuses = Array.isArray(rawStatus)
+    ? (rawStatus as AUCTION_STATUS[])
+    : rawStatus
+      ? [rawStatus as AUCTION_STATUS]
+      : [];
+
+  const search = req.query.search as string | undefined;
+
+  const { items, total } = await auctionService.getMyAuctions(
+    req.user?.id,
+    limit,
+    offset,
+    statuses,
+    category,
+    search,
+  );
+
+  const responseData = items.map(AuctionMapper.toResponse);
   return ApiResponse.success(
     res,
     { auctions: responseData, total },

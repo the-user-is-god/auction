@@ -10,13 +10,14 @@ import {
 } from "../domain/auction.types.js";
 import { PrismaAuctionRepository } from "../repositories/auction.prisma.repository.js";
 import { PUBLIC_AUCTION_STATUSES } from "../dto/requests/paginaton.dto.js";
+import { Errors } from "@common/utils/errors.js";
 
 export class AuctionService {
   constructor(private readonly auctionRepository: PrismaAuctionRepository) {}
 
   async createAuction(data: CreateAuctionInput): Promise<AuctionEntity> {
     if (data.endTime <= data.startTime) {
-      throw new Error("End time must be after start time");
+      throw Errors.badRequest("End time must be after start time");
     }
     return this.auctionRepository.create(data);
   }
@@ -24,7 +25,7 @@ export class AuctionService {
   async getAuctionById(id: string): Promise<AuctionEntity> {
     const auction = await this.auctionRepository.findById(id);
     if (!auction) {
-      throw new Error("Auction not found");
+      throw Errors.notFound("Auction not found");
     }
     return auction;
   }
@@ -32,7 +33,7 @@ export class AuctionService {
   async placeBid(input: PlaceBidInput): Promise<AuctionEntity> {
     const auction = await this.getAuctionById(input.auctionId);
     if (!auction) {
-      throw new Error("Auction not found");
+      throw Errors.notFound("Auction not found");
     }
     const now = new Date();
 
@@ -48,7 +49,7 @@ export class AuctionService {
     );
 
     if (!updatedAuction) {
-      throw new Error("Auction changed. Please try again.");
+      throw Errors.conflict("Auction changed. Please try again.");
     }
 
     return updatedAuction;
@@ -57,7 +58,7 @@ export class AuctionService {
   async updateAuction(id: string, data: UpdateAuctionInput): Promise<AuctionEntity> {
     const auction = await this.getAuctionById(id);
     if (!auction) {
-      throw new Error("Auction not found");
+      throw Errors.notFound("Auction not found");
     }
 
     validateAuctionUpdate(auction, data);
@@ -78,5 +79,25 @@ export class AuctionService {
     const allowedStatuses: AUCTION_STATUS[] =
       validStatuses && validStatuses.length > 0 ? validStatuses : PUBLIC_AUCTION_STATUSES;
     return this.auctionRepository.findPaginated(limit, offset, allowedStatuses, category, search);
+  }
+
+  async getMyAuctions(
+    userId: string,
+    limit: number,
+    offset: number,
+    statuses?: AUCTION_STATUS[],
+    category?: AUCTION_CATEGORY,
+    search?: string,
+  ): Promise<{ items: AuctionEntity[]; total: number }> {
+    validatePagination(limit, offset);
+
+    return this.auctionRepository.myAuctions(
+      userId,
+      limit,
+      offset,
+      statuses ?? [],
+      category,
+      search,
+    );
   }
 }

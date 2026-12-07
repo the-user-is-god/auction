@@ -123,11 +123,13 @@ export class PrismaAuctionRepository implements AuctionRepository {
     statuses: AUCTION_STATUS[],
     category?: AUCTION_CATEGORY,
     search?: string,
+    ownerId?: string,
   ): Promise<{ items: AuctionEntity[]; total: number }> {
     const where: AuctionWhereInput = {
       deletedAt: null,
-      status: { in: statuses },
+      ...(statuses?.length && { status: { in: statuses } }),
       ...(category && { category }),
+      ...(ownerId && { ownerId }),
       ...(search && {
         OR: [
           { title: { contains: search, mode: "insensitive" } },
@@ -156,5 +158,16 @@ export class PrismaAuctionRepository implements AuctionRepository {
       items: auctions.map(AuctionMapper.toDomainEntity),
       total,
     };
+  }
+
+  async myAuctions(
+    ownerId: string,
+    limit: number,
+    offset: number,
+    statuses: AUCTION_STATUS[],
+    category?: AUCTION_CATEGORY,
+    search?: string,
+  ): Promise<{ items: AuctionEntity[]; total: number }> {
+    return this.findPaginated(limit, offset, statuses, category, search, ownerId);
   }
 }
