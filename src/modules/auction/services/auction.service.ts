@@ -1,6 +1,10 @@
 import { validatePagination } from "@common/rules/pagination.rules.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
-import { validateAuctionUpdate, validateBid } from "../domain/auction.rules.js";
+import {
+  validateAuctionDeletion,
+  validateAuctionUpdate,
+  validateBid,
+} from "../domain/auction.rules.js";
 import {
   AUCTION_CATEGORY,
   AUCTION_STATUS,
@@ -99,5 +103,16 @@ export class AuctionService {
       category,
       search,
     );
+  }
+
+  async deleteAuction(id: string, requesterId: string): Promise<void> {
+    const auction = await this.getAuctionById(id);
+    if (!auction) {
+      throw Errors.notFound("Auction not found");
+    }
+
+    validateAuctionDeletion(auction, requesterId);
+
+    await this.auctionRepository.softDelete(id);
   }
 }

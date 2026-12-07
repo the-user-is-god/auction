@@ -84,3 +84,13 @@ export function validateAuctionUpdate(auction: AuctionEntity, data: UpdateAuctio
     throw Errors.badRequest("Cannot schedule an auction with a start time in the past");
   }
 }
+
+export function validateAuctionDeletion(auction: AuctionEntity, requesterId: string): void {
+  if (requesterId !== auction.ownerId) {
+    throw Errors.forbidden("Only the owner can delete the auction");
+  }
+  const deletableStatuses: AUCTION_STATUS[] = ["DRAFT", "SCHEDULED"];
+  if (!deletableStatuses.includes(auction.status) || auction.bidCount > 0) {
+    throw Errors.badRequest(`Cannot delete an auction while its status is ${auction.status}`);
+  }
+}

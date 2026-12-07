@@ -144,3 +144,14 @@ export const getMyAuctions = asyncHandler(async (req: Request, res: Response) =>
     HTTP_STATUS.OK,
   );
 });
+
+export const deleteAuction = asyncHandler(async (req: Request, res: Response) => {
+  const { auctionId } = req.params;
+  if (typeof auctionId !== "string") {
+    throw Errors.badRequest("Invalid or missing auction ID");
+  }
+
+  await auctionService.deleteAuction(auctionId, req.user?.id);
+
+  return ApiResponse.success(res, {}, "Auction deleted successfully", HTTP_STATUS.NO_CONTENT);
+});

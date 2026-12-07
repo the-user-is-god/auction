@@ -8,4 +8,5 @@ export const HTTP_STATUS = {
   CONFLICT: 409,
   INTERNAL_SERVER_ERROR: 500,
   TOO_MANY_REQUESTS: 429,
+  NO_CONTENT: 204,
 } as const; // "as const" makes the values read-only

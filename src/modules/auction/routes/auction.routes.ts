@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createAuction,
+  deleteAuction,
   findPaginatedAuctions,
   getAuctionById,
   getMyAuctions,
@@ -35,4 +36,10 @@ auctionRoutes.patch(
   validate("params", auctionIdParamSchema),
   validate("body", updateAuctionSchema),
   updateAuction,
+);
+auctionRoutes.delete(
+  "/:auctionId",
+  protect,
+  validate("params", auctionIdParamSchema),
+  deleteAuction,
 );

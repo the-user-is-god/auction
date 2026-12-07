@@ -170,4 +170,11 @@ export class PrismaAuctionRepository implements AuctionRepository {
   ): Promise<{ items: AuctionEntity[]; total: number }> {
     return this.findPaginated(limit, offset, statuses, category, search, ownerId);
   }
+
+  async softDelete(id: string): Promise<void> {
+    await this.prisma.auction.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+  }
 }
