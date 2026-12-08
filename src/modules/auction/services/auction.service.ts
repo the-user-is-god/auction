@@ -78,9 +78,6 @@ export class AuctionService {
     requesterId: string,
   ): Promise<AuctionEntity> {
     const auction = await this.findAuctionOrThrow(id);
-    if (!auction) {
-      throw Errors.notFound("Auction not found");
-    }
 
     validateAuctionUpdate(auction, data, requesterId);
 
@@ -124,9 +121,6 @@ export class AuctionService {
 
   async deleteAuction(id: string, requesterId: string): Promise<void> {
     const auction = await this.findAuctionOrThrow(id);
-    if (!auction) {
-      throw Errors.notFound("Auction not found");
-    }
 
     validateAuctionDeletion(auction, requesterId);
 
@@ -135,9 +129,6 @@ export class AuctionService {
 
   async cancelAuction(id: string, requesterId: string): Promise<AuctionEntity> {
     const auction = await this.findAuctionOrThrow(id);
-    if (!auction) {
-      throw Errors.notFound("Auction not found");
-    }
 
     validateAuctionCancellation(auction, requesterId);
 
