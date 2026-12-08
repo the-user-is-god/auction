@@ -1,6 +1,6 @@
 import { Prisma, Auction as PrismaAuction } from "@generated/prisma/client.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
-import { CreateAuctionInput, UpdateAuctionInput } from "../domain/auction.types.js";
+import { NewAuction, UpdateAuctionInput } from "../domain/auction.types.js";
 import { AuctionResponseDto } from "../dto/responses/auction-response.dto.js";
 
 // Type helper for Prisma Auction with optional user relations
@@ -51,15 +51,15 @@ export class AuctionMapper {
   }
 
   // Domain -> Database
-  static toPersistence(data: CreateAuctionInput): Prisma.AuctionUncheckedCreateInput {
+  static toPersistence(data: NewAuction): Prisma.AuctionUncheckedCreateInput {
     return {
       title: data.title,
       description: data.description ?? null,
       category: data.category,
       images: data.images ?? [],
 
-      isFeatured: data.isFeatured ?? false,
-      // status: data.status,
+      // isFeatured: data.isFeatured ?? false,
+      status: data.status,
 
       startingPrice: data.startingPrice,
       bidStep: data.bidStep,

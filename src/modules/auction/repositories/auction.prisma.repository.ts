@@ -3,7 +3,7 @@ import { AuctionRepository } from "./auction.repository.js";
 import {
   AUCTION_CATEGORY,
   AUCTION_STATUS,
-  CreateAuctionInput,
+  NewAuction,
   UpdateAuctionInput,
 } from "../domain/auction.types.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
@@ -16,7 +16,7 @@ const participantSelect = {
 export class PrismaAuctionRepository implements AuctionRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async create(data: CreateAuctionInput): Promise<AuctionEntity> {
+  async create(data: NewAuction): Promise<AuctionEntity> {
     const auction = await this.prisma.auction.create({
       data: AuctionMapper.toPersistence(data),
       include: {

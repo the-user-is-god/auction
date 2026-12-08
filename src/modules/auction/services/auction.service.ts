@@ -2,6 +2,7 @@ import { validatePagination } from "@common/rules/pagination.rules.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import {
   validateAuctionCancellation,
+  validateAuctionCreate,
   validateAuctionDeletion,
   validateAuctionUpdate,
   validateBid,
@@ -10,6 +11,7 @@ import {
   AUCTION_CATEGORY,
   AUCTION_STATUS,
   CreateAuctionInput,
+  NewAuction,
   PlaceBidInput,
   UpdateAuctionInput,
 } from "../domain/auction.types.js";
@@ -20,15 +22,20 @@ import { Errors } from "@common/utils/errors.js";
 export class AuctionService {
   constructor(private readonly auctionRepository: PrismaAuctionRepository) {}
 
-  async createAuction(data: CreateAuctionInput): Promise<AuctionEntity> {
-    const now = new Date();
-    if (data.startTime !== undefined && data.startTime < now) {
-      throw Errors.badRequest("Start time cannot be in the past");
-    }
-    if (data.endTime <= data.startTime) {
-      throw Errors.badRequest("End time must be after start time");
-    }
-    return this.auctionRepository.create(data);
+  async createAuction(data: CreateAuctionInput, ownerId: string): Promise<AuctionEntity> {
+    const terms = validateAuctionCreate(data, new Date());
+
+    const newAuction: NewAuction = {
+      ownerId,
+      title: data.title,
+      description: data.description,
+      category: data.category,
+      images: data.images,
+      status: data.status,
+      ...terms, // startingPrice, bidStep (defaulted), reservePrice (null), dates, extensions
+    };
+
+    return this.auctionRepository.create(newAuction);
   }
 
   private async findAuctionOrThrow(id: string): Promise<AuctionEntity> {

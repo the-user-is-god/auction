@@ -1,4 +1,7 @@
-import { AUCTION_CATEGORIES } from "@modules/auction/domain/auction.types.js";
+import {
+  AUCTION_CATEGORIES,
+  CREATE_AUCTION_STATUSES,
+} from "@modules/auction/domain/auction.types.js";
 import { z } from "zod";
 
 export const createAuctionSchema = z
@@ -6,6 +9,7 @@ export const createAuctionSchema = z
     title: z.string().min(3).max(100),
     description: z.string().min(10).max(2000),
     category: z.enum(AUCTION_CATEGORIES),
+    status: z.enum(CREATE_AUCTION_STATUSES),
     images: z.array(z.url()).min(1),
     startingPrice: z.number().positive(),
     bidStep: z.number().positive().optional(),

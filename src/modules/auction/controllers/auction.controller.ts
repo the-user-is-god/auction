@@ -6,10 +6,11 @@ import { ApiResponse } from "@common/utils/apiResponse.js";
 import { HTTP_STATUS } from "@common/constants/httpStatusCode.js";
 import { Errors } from "@common/utils/errors.js";
 import { AUCTION_CATEGORY, AUCTION_STATUS } from "../domain/auction.types.js";
+import { CreateAuctionDto } from "../dto/requests/create-auction.dto.js";
 
 export const createAuction = asyncHandler(async (req: Request, res: Response) => {
   const ownerId = req.user?.id;
-  const auction = await auctionService.createAuction({ ...req.body, ownerId });
+  const auction = await auctionService.createAuction(req.body as CreateAuctionDto, ownerId);
 
   const responseData = AuctionMapper.toResponse(auction);
 
