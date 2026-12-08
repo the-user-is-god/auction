@@ -26,7 +26,7 @@ export const getAuctionById = asyncHandler(async (req: Request, res: Response) =
   if (typeof auctionId !== "string") {
     throw Errors.badRequest("Invalid or missing auction ID");
   }
-  const auction = await auctionService.getAuctionById(auctionId);
+  const auction = await auctionService.getAuctionById(auctionId, req.user?.id);
 
   const responseData = AuctionMapper.toResponse(auction);
 

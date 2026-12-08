@@ -7,7 +7,6 @@ export const createAuctionSchema = z
     description: z.string().min(10).max(2000),
     category: z.enum(AUCTION_CATEGORIES),
     images: z.array(z.url()).min(1),
-    ownerId: z.string().min(1), // Or z.string().uuid() if using UUIDs
     startingPrice: z.number().positive(),
     bidStep: z.number().positive().optional(),
     reservePrice: z.number().positive().nullable().optional(),

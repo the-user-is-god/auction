@@ -9,7 +9,7 @@ import {
   placeBid,
   updateAuction,
 } from "../controllers/auction.controller.js";
-import { protect } from "@common/middleware/auth.middleware.js";
+import { optionalProtect, protect } from "@common/middleware/auth.middleware.js";
 import { validate } from "@common/middleware/validation.middleware.js";
 import { createAuctionSchema } from "../dto/requests/create-auction.dto.js";
 import { auctionIdParamSchema, placeBidBodySchema } from "../dto/requests/place-bid.dto.js";
@@ -22,7 +22,12 @@ export const auctionRoutes = Router();
 auctionRoutes.post("/", protect, validate("body", createAuctionSchema), createAuction);
 auctionRoutes.get("/my-auctions", protect, validate("query", myAuctionsQuerySchema), getMyAuctions);
 
-auctionRoutes.get("/:auctionId", getAuctionById);
+auctionRoutes.get(
+  "/:auctionId",
+  optionalProtect,
+  validate("params", auctionIdParamSchema),
+  getAuctionById,
+);
 auctionRoutes.get("/", validate("query", paginationQuerySchema), findPaginatedAuctions);
 auctionRoutes.post(
   "/:auctionId/bids",

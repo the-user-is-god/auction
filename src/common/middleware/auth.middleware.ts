@@ -5,46 +5,58 @@ import { CryptoJwtTokenService } from "@infrastructure/security/crypto-jwt.servi
 import { AuthRepository } from "@modules/auth/repositories/auth.repository.js";
 import { NextFunction, Request, Response } from "express";
 
+const extractToken = (req: Request): string | undefined => {
+  if (req.headers.authorization?.startsWith("Bearer ")) {
+    return req.headers.authorization.split(" ")[1];
+  }
+  return req.cookies?.accessToken;
+};
+
 export const makeProtectMiddleware = (
   tokenService: ITokenService,
   authRepository: AuthRepository,
+  { optional = false }: { optional?: boolean } = {},
 ) => {
   return async (req: Request, res: Response, next: NextFunction) => {
-    let token;
-    if (req.headers.authorization?.startsWith("Bearer")) {
-      token = req.headers.authorization.split(" ")[1];
-    } else if (req.cookies?.accessToken) {
-      token = req.cookies.accessToken;
-    }
+    const token = extractToken(req);
 
     if (!token) {
-      return next(new AppError(HTTP_STATUS.UNAUTHORIZED, "You are not logged in"));
+      return optional
+        ? next()
+        : next(new AppError(HTTP_STATUS.UNAUTHORIZED, "You are not logged in"));
     }
 
+    let decoded;
     try {
-      const decoded = tokenService.verifyAccessToken(token);
-      const user = await authRepository.findById(decoded.id);
-
-      if (!user) {
-        return next(new AppError(HTTP_STATUS.UNAUTHORIZED, "User not found"));
-      }
-
-      if (user.isBanned) {
-        return next(
-          new AppError(HTTP_STATUS.FORBIDDEN, "Your account has been banned. Access denied."),
-        );
-      }
-      req.user = user;
-      next();
+      decoded = tokenService.verifyAccessToken(token);
     } catch {
-      return next(new AppError(HTTP_STATUS.UNAUTHORIZED, "Invalid or expired token"));
+      // Optional: bad token = treat as guest. Required: reject.
+      return optional
+        ? next()
+        : next(new AppError(HTTP_STATUS.UNAUTHORIZED, "Invalid or expired token"));
     }
+    const user = await authRepository.findById(decoded.id);
+
+    if (!user) {
+      return optional ? next() : next(new AppError(HTTP_STATUS.UNAUTHORIZED, "User not found"));
+    }
+
+    if (user.isBanned) {
+      return optional
+        ? next()
+        : next(new AppError(HTTP_STATUS.FORBIDDEN, "Your account has been banned. Access denied."));
+    }
+    req.user = user;
+    next();
   };
 };
 const defaultTokenService = new CryptoJwtTokenService();
 const defaultAuthRepository = new AuthRepository();
 
 export const protect = makeProtectMiddleware(defaultTokenService, defaultAuthRepository);
+export const optionalProtect = makeProtectMiddleware(defaultTokenService, defaultAuthRepository, {
+  optional: true,
+});
 
 // export const protect = async (
 //   req: Request,

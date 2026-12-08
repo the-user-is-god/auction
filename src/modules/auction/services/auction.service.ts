@@ -21,22 +21,34 @@ export class AuctionService {
   constructor(private readonly auctionRepository: PrismaAuctionRepository) {}
 
   async createAuction(data: CreateAuctionInput): Promise<AuctionEntity> {
+    const now = new Date();
+    if (data.startTime !== undefined && data.startTime < now) {
+      throw Errors.badRequest("Start time cannot be in the past");
+    }
     if (data.endTime <= data.startTime) {
       throw Errors.badRequest("End time must be after start time");
     }
     return this.auctionRepository.create(data);
   }
 
-  async getAuctionById(id: string): Promise<AuctionEntity> {
+  private async findAuctionOrThrow(id: string): Promise<AuctionEntity> {
     const auction = await this.auctionRepository.findById(id);
-    if (!auction) {
+    if (!auction) throw Errors.notFound("Auction not found");
+    return auction;
+  }
+
+  async getAuctionById(id: string, requesterId: string): Promise<AuctionEntity> {
+    const auction = await this.findAuctionOrThrow(id);
+    const isOwner = requesterId !== undefined && auction.ownerId === requesterId;
+
+    if (auction.status === "DRAFT" && !isOwner) {
       throw Errors.notFound("Auction not found");
     }
     return auction;
   }
 
   async placeBid(input: PlaceBidInput): Promise<AuctionEntity> {
-    const auction = await this.getAuctionById(input.auctionId);
+    const auction = await this.findAuctionOrThrow(input.auctionId);
     if (!auction) {
       throw Errors.notFound("Auction not found");
     }
@@ -65,7 +77,7 @@ export class AuctionService {
     data: UpdateAuctionInput,
     requesterId: string,
   ): Promise<AuctionEntity> {
-    const auction = await this.getAuctionById(id);
+    const auction = await this.findAuctionOrThrow(id);
     if (!auction) {
       throw Errors.notFound("Auction not found");
     }
@@ -111,7 +123,7 @@ export class AuctionService {
   }
 
   async deleteAuction(id: string, requesterId: string): Promise<void> {
-    const auction = await this.getAuctionById(id);
+    const auction = await this.findAuctionOrThrow(id);
     if (!auction) {
       throw Errors.notFound("Auction not found");
     }
@@ -122,7 +134,7 @@ export class AuctionService {
   }
 
   async cancelAuction(id: string, requesterId: string): Promise<AuctionEntity> {
-    const auction = await this.getAuctionById(id);
+    const auction = await this.findAuctionOrThrow(id);
     if (!auction) {
       throw Errors.notFound("Auction not found");
     }
