@@ -12,7 +12,7 @@ export const createAuction = asyncHandler(async (req: Request, res: Response) =>
   const ownerId = req.user?.id;
   const auction = await auctionService.createAuction(req.body as CreateAuctionDto, ownerId);
 
-  const responseData = AuctionMapper.toResponse(auction);
+  const responseData = AuctionMapper.toResponse(auction, req.user?.id);
 
   return ApiResponse.success(
     res,
@@ -29,7 +29,7 @@ export const getAuctionById = asyncHandler(async (req: Request, res: Response) =
   }
   const auction = await auctionService.getAuctionById(auctionId, req.user?.id);
 
-  const responseData = AuctionMapper.toResponse(auction);
+  const responseData = AuctionMapper.toResponse(auction, req.user?.id);
 
   return ApiResponse.success(
     res,
@@ -56,7 +56,7 @@ export const placeBid = asyncHandler(async (req: Request, res: Response) => {
 
   const updatedAuction = await auctionService.placeBid(bidInput);
 
-  const responseData = AuctionMapper.toResponse(updatedAuction);
+  const responseData = AuctionMapper.toResponse(updatedAuction, req.user?.id);
 
   return ApiResponse.success(
     res,
@@ -74,7 +74,7 @@ export const updateAuction = asyncHandler(async (req: Request, res: Response) =>
 
   const updatedAuction = await auctionService.updateAuction(auctionId, req.body, req.user?.id);
 
-  const responseData = AuctionMapper.toResponse(updatedAuction);
+  const responseData = AuctionMapper.toResponse(updatedAuction, req.user?.id);
 
   return ApiResponse.success(
     res,
@@ -105,7 +105,8 @@ export const findPaginatedAuctions = asyncHandler(async (req: Request, res: Resp
     search,
   );
 
-  const responseData = items.map(AuctionMapper.toResponse);
+  // const responseData = items.map(AuctionMapper.toResponse);
+  const responseData = AuctionMapper.toResponseList(items, req.user?.id);
 
   return ApiResponse.success(
     res,
@@ -137,7 +138,8 @@ export const getMyAuctions = asyncHandler(async (req: Request, res: Response) =>
     search,
   );
 
-  const responseData = items.map(AuctionMapper.toResponse);
+  const responseData = AuctionMapper.toResponseList(items, req.user?.id);
+
   return ApiResponse.success(
     res,
     { auctions: responseData, total },
@@ -165,7 +167,7 @@ export const cancelAuction = asyncHandler(async (req: Request, res: Response) =>
 
   const canceledAuction = await auctionService.cancelAuction(auctionId, req.user?.id);
 
-  const responseData = AuctionMapper.toResponse(canceledAuction);
+  const responseData = AuctionMapper.toResponse(canceledAuction, req.user?.id);
 
   return ApiResponse.success(
     res,

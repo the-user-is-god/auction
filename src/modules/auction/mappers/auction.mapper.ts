@@ -1,7 +1,10 @@
 import { Prisma, Auction as PrismaAuction } from "@generated/prisma/client.js";
 import { AuctionEntity } from "../domain/auction.entity.js";
 import { NewAuction, UpdateAuctionInput } from "../domain/auction.types.js";
-import { AuctionResponseDto } from "../dto/responses/auction-response.dto.js";
+import {
+  AuctionResponseDto,
+  OwnerAuctionResponseDto,
+} from "../dto/responses/auction-response.dto.js";
 
 // Type helper for Prisma Auction with optional user relations
 type PrismaAuctionWithUsers = PrismaAuction & {
@@ -96,8 +99,13 @@ export class AuctionMapper {
   }
 
   // Domain -> API Response
-  static toResponse(auction: AuctionEntity): AuctionResponseDto {
-    return {
+  static toResponse(
+    auction: AuctionEntity,
+    requesterId?: string,
+  ): AuctionResponseDto | OwnerAuctionResponseDto {
+    const isOwner = requesterId !== undefined && auction.ownerId === requesterId;
+
+    const baseResponse: AuctionResponseDto = {
       id: auction.id,
       title: auction.title,
       description: auction.description,
@@ -129,10 +137,25 @@ export class AuctionMapper {
 
       createdAt: auction.createdAt,
     };
+
+    if (isOwner) {
+      const ownerResponse: OwnerAuctionResponseDto = {
+        ...baseResponse,
+        reservePrice: auction.reservePrice,
+        updatedAt: auction.updatedAt,
+      };
+      return ownerResponse;
+    }
+
+    return baseResponse;
   }
 
   // Batch helper for list endpoints
-  static toResponseList(auctions: AuctionEntity[]): AuctionResponseDto[] {
-    return auctions.map((auction) => this.toResponse(auction));
+
+  static toResponseList(
+    auctions: AuctionEntity[],
+    requesterId?: string,
+  ): (AuctionResponseDto | OwnerAuctionResponseDto)[] {
+    return auctions.map((auction) => this.toResponse(auction, requesterId));
   }
 }

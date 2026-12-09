@@ -108,8 +108,8 @@ model Auction {
 
   // Sniper protection: if a bid lands within `extensionWindowSecs`
   // of endTime, push endTime out by `extensionSecs`
-  extensionWindowSecs Int @default(0)
-  extensionSecs       Int @default(0)
+  extensionWindowSecs Int @default(300)
+  extensionSecs       Int @default(300)
 
   ownerId  String
   winnerId String?

@@ -33,3 +33,8 @@ export interface AuctionResponseDto {
 
   createdAt: Date;
 }
+
+export interface OwnerAuctionResponseDto extends AuctionResponseDto {
+  reservePrice: number | null;
+  updatedAt: Date;
+}
