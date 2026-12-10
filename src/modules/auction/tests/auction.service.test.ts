@@ -13,13 +13,15 @@ describe("AuctionService Unit Tests", () => {
     title: "Vintage 1978 Sony Walkman TPS-L2",
     description: "Original first-generation Sony Walkman in working condition.",
     category: "ELECTRONICS",
+    status: "SCHEDULED",
     images: ["https://example.com", "https://example.com"],
-    ownerId: "550e8400-e29b-41d4-a716-446655440000",
+
+    // ownerId: "550e8400-e29b-41d4-a716-446655440000",
     startingPrice: 250,
     bidStep: 15,
     reservePrice: 400,
-    startTime: new Date("2026-11-24T10:00:00.000Z"),
-    endTime: new Date("2026-12-01T10:00:00.000Z"),
+    startTime: new Date("2027-01-24T10:00:00.000Z"),
+    endTime: new Date("2027-02-01T10:00:00.000Z"),
     extensionWindowSecs: 300,
     extensionSecs: 120,
   };
@@ -43,9 +45,9 @@ describe("AuctionService Unit Tests", () => {
         startTime: new Date("2026-12-01T10:00:00.000Z"),
         endTime: new Date("2026-11-24T10:00:00.000Z"), // Before startTime
       };
-      await expect(service.createAuction(invalidInput)).rejects.toThrow(
-        "End time must be after start time",
-      );
+      await expect(
+        service.createAuction(invalidInput, "550e8400-e29b-41d4-a716-446655440000"),
+      ).rejects.toThrow("End time must be after start time");
 
       // Prove we never wasted a database call
       expect(mockRepository.create).not.toHaveBeenCalled();
@@ -61,9 +63,15 @@ describe("AuctionService Unit Tests", () => {
 
       mockRepository.create.mockResolvedValue(fakeCreatedAuction);
 
-      const result = await service.createAuction(baseCreateInput);
+      const result = await service.createAuction(
+        baseCreateInput,
+        "550e8400-e29b-41d4-a716-446655440000",
+      );
 
-      expect(mockRepository.create).toHaveBeenCalledWith(baseCreateInput);
+      expect(mockRepository.create).toHaveBeenCalledWith({
+        ...baseCreateInput,
+        ownerId: "550e8400-e29b-41d4-a716-446655440000",
+      });
       expect(result).toEqual(fakeCreatedAuction);
     });
   });
