@@ -1,3 +1,4 @@
+import { Errors } from "@common/utils/errors.js";
 import { NextFunction, Request, Response } from "express";
 import { ZodSchema } from "zod";
 
@@ -14,10 +15,12 @@ export const validate =
         })
         .join(", ");
 
-      return res.status(400).json({
-        status: "fail",
-        message,
-      });
+      // return res.status(400).json({
+      //   status: "fail",
+      //   message,
+      // });
+
+      return next(Errors.badRequest(message));
     }
     if (part === "body") {
       req.body = result.data;
