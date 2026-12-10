@@ -82,7 +82,7 @@ export const resendVerificationEmailController = asyncHandler(
     // await resendVerificationEmail(email);
 
     // 3. Return a standard unified api response
-    return ApiResponse.success(res, "Verification Link sent successfully");
+    return ApiResponse.success(res, {}, "Verification Link sent successfully", HTTP_STATUS.OK);
   },
 );
 
@@ -94,7 +94,7 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
   setTokenCookie(res, "accessToken", accessToken, ACCESS_TOKEN_EXPIRY);
   setTokenCookie(res, "refreshToken", refreshToken, REFRESH_TOKEN_EXPIRY);
   // setCsrfCookie(res);
-  return ApiResponse.success(res, "Token refresh Success");
+  return ApiResponse.success(res, {}, "Token refresh Success", HTTP_STATUS.OK);
 });
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
@@ -108,7 +108,7 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
   res.clearCookie("accessToken");
   res.clearCookie("refreshToken");
 
-  return ApiResponse.success(res, "Logout Success!!");
+  return ApiResponse.success(res, {}, "Logout Success!!", HTTP_STATUS.OK);
 });
 
 export const forgotPasswordController = asyncHandler(async (req: Request, res: Response) => {
@@ -117,7 +117,7 @@ export const forgotPasswordController = asyncHandler(async (req: Request, res: R
   // await forgotPassword(email);
   await authService.forgotPassword(email);
 
-  return ApiResponse.success(res, "Password reset link sent!!");
+  return ApiResponse.success(res, {}, "Password reset link sent!!", HTTP_STATUS.OK);
 });
 
 export const resetPasswordController = asyncHandler(async (req: Request, res: Response) => {
@@ -132,7 +132,7 @@ export const resetPasswordController = asyncHandler(async (req: Request, res: Re
 
   // await resetPassword(token as string, newPassword);
 
-  return ApiResponse.success(res, "Password reset success");
+  return ApiResponse.success(res, {}, "Password reset success", HTTP_STATUS.OK);
 });
 
 export const me = asyncHandler(async (req: Request, res: Response) => {

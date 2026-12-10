@@ -87,7 +87,7 @@ model Session {
 model Auction {
    id          String          @id @default(uuid())
   title       String
-  description String
+  description String?
   category    AuctionCategory
   images      String[]
 
