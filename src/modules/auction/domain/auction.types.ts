@@ -40,7 +40,7 @@ export const CREATE_AUCTION_STATUSES: CreatableStatus[] = ["DRAFT", "SCHEDULED"]
 
 export interface CreateAuctionInput {
   title: string;
-  description: string;
+  description?: string;
   category: AUCTION_CATEGORY;
   images: string[];
   status: CreatableStatus; // narrowed, so no `as any` in the validator

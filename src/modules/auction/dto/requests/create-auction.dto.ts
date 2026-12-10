@@ -7,7 +7,7 @@ import { z } from "zod";
 export const createAuctionSchema = z
   .object({
     title: z.string().min(3).max(100),
-    description: z.string().min(10).max(2000),
+    description: z.string().min(10).max(2000).optional(),
     category: z.enum(AUCTION_CATEGORIES),
     status: z.enum(CREATE_AUCTION_STATUSES),
     images: z.array(z.url()).min(1),

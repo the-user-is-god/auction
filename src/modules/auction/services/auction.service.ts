@@ -28,7 +28,7 @@ export class AuctionService {
     const newAuction: NewAuction = {
       ownerId,
       title: data.title,
-      description: data.description,
+      description: data.description ?? "",
       category: data.category,
       images: data.images,
       status: data.status,
