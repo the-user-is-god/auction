@@ -156,7 +156,7 @@ export const deleteAuction = asyncHandler(async (req: Request, res: Response) =>
 
   await auctionService.deleteAuction(auctionId, req.user?.id);
 
-  return ApiResponse.success(res, {}, "Auction deleted successfully", HTTP_STATUS.NO_CONTENT);
+  return ApiResponse.success(res, HTTP_STATUS.NO_CONTENT);
 });
 
 export const cancelAuction = asyncHandler(async (req: Request, res: Response) => {
